@@ -1,5 +1,7 @@
 # *Escherichia coli* Whole-Genome Sequencing Analysis
 
+[![Validate curated WGS results](https://github.com/selvakumarnadar21/ecoli-wgs-analysis/actions/workflows/validate-results.yml/badge.svg)](https://github.com/selvakumarnadar21/ecoli-wgs-analysis/actions/workflows/validate-results.yml)
+
 **End-to-end bacterial WGS analysis** of paired-end public sequencing data from ENA run [DRR031244](https://www.ebi.ac.uk/ena/browser/view/DRR031244).
 
 <p align="center">
@@ -127,6 +129,7 @@ A curated evidence page links the main outputs and summarizes QC, trimming, asse
 ## Reproducibility and validation
 
 - [Workflow methods and parameters](docs/workflow-methods.md)
+- [Primary software references](docs/references.md)
 - [Automated result validator](scripts/validate_results.py)
 
 Run the validator from the repository root:
