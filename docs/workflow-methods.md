@@ -135,3 +135,16 @@ A combined nucleotide + protein invocation requires a GFF file. The Bakta GFF3 f
 - AMRFinderPlus hits are sequence-based annotations, not antimicrobial susceptibility test results.
 - Virulence-associated annotations do not by themselves establish pathogenicity.
 - A reference-based assembly comparison and phenotypic antimicrobial susceptibility testing were not part of the reported analysis.
+
+
+## Curated result validation
+
+A standard-library Python validator is provided at `scripts/validate_results.py`. It checks the presence of the selected evidence files and verifies key cross-file values, including FASTA sequence count and length, QUAST/Bakta assembly totals, N50, CDS count, and AMRFinderPlus category counts.
+
+Run it from the repository root:
+
+```bash
+python scripts/validate_results.py
+```
+
+The same validation is configured to run automatically through GitHub Actions on pushes to `main` and on pull requests.
