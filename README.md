@@ -1,72 +1,54 @@
-# Escherichia coli Whole-Genome Sequencing Analysis
+# *Escherichia coli* Whole-Genome Sequencing Analysis
 
-A reproducible, command-line bacterial whole-genome sequencing (WGS) analysis of paired-end public reads from ENA run **DRR031244**. The workflow covers read quality assessment, adapter/quality trimming, de novo assembly, assembly evaluation, genome completeness assessment, structural and functional annotation, and AMR/virulence-associated protein screening.
+**End-to-end bacterial WGS analysis** of paired-end public sequencing data from ENA run [DRR031244](https://www.ebi.ac.uk/ena/browser/view/DRR031244).
 
-> **Interpretation note:** This is an in-silico analysis. Sequence matches do not establish antimicrobial susceptibility, clinical pathogenicity, or phenotype. Those conclusions require appropriate laboratory validation.
+<p align="center">
+  <img src="docs/figures/results-dashboard.svg" alt="DRR031244 results dashboard" width="100%">
+</p>
 
-## Project at a glance
+## Project overview
 
-| Item | Result |
-|---|---|
-| Organism | *Escherichia coli* |
-| ENA run accession | [DRR031244](https://www.ebi.ac.uk/ena/browser/view/DRR031244) |
-| Input layout | Paired-end FASTQ |
-| Raw read pairs | 466,709 |
-| Read trimming | Trimmomatic 0.39 |
-| De novo assembly | SPAdes |
-| Assembly evaluation | QUAST |
-| Completeness assessment | BUSCO 6.1.0; Enterobacterales odb12 |
-| Genome annotation | Bakta 1.12.2; light database v6.0 |
-| AMR screening | AMRFinderPlus 4.2.22; database 2026-10-29.1 |
+This project processes paired-end reads through read quality assessment, trimming, de novo assembly, assembly evaluation, gene-space completeness assessment, genome annotation, and AMR-associated protein screening.
 
-## Workflow
+### Workflow
 
-1. **Read quality control — FastQC 0.13.0**  
-   Raw and trimmed FASTQ files were assessed for per-base quality, sequence composition, GC distribution, duplication, adapter content, and sequence length.
+<p align="center">
+  <img src="docs/figures/workflow.svg" alt="E. coli whole-genome sequencing workflow" width="92%">
+</p>
 
-2. **Read trimming — Trimmomatic 0.39**  
-   Paired-end reads were processed with:
-   `LEADING:3 TRAILING:3 SLIDINGWINDOW:4:20 MINLEN:50`
+| Stage | Tool | Output |
+|---|---|---|
+| Raw and trimmed read QC | FastQC 0.13.0 | QC reports |
+| Quality trimming | Trimmomatic 0.39 | Paired and unpaired reads |
+| De novo assembly | SPAdes | Contigs FASTA |
+| Assembly evaluation | QUAST | Assembly statistics and report |
+| Genome completeness | BUSCO 6.1.0 | Enterobacterales odb12 assessment |
+| Genome annotation | Bakta 1.12.2 | GFF3, protein FASTA and feature table |
+| AMR-associated screening | AMRFinderPlus 4.2.22 | Protein and nucleotide search results |
 
-3. **De novo assembly — SPAdes**  
-   The trimmed paired reads were assembled without a reference genome. The resulting contigs were used for downstream analysis.
+## Key results
 
-4. **Assembly assessment — QUAST**  
-   Assembly continuity, length, GC content, contig counts, and N50/L50 statistics were calculated. No reference genome was supplied, so reference-based misassembly assessment was not performed.
+### Read processing
 
-5. **Genome completeness — BUSCO 6.1.0**  
-   The assembly was assessed against the Enterobacterales odb12 lineage (542 BUSCO groups).
+| Trimmomatic outcome | Result |
+|---|---:|
+| Input read pairs | 466,709 |
+| Both reads surviving | 380,895 pairs (81.61%) |
+| Forward-only reads | 67,270 (14.41%) |
+| Reverse-only reads | 4,935 (1.06%) |
+| Dropped read pairs | 13,609 (2.92%) |
 
-6. **Genome annotation — Bakta 1.12.2**  
-   Coding sequences and non-coding features were identified and annotated using the Bakta light database v6.0.
-
-7. **AMR/virulence-associated screening — AMRFinderPlus 4.2.22**  
-   A protein-only search was run on the Bakta-predicted protein FASTA with the `--plus` option and organism setting `Escherichia`. A separate nucleotide-only search was run on the assembled contigs. The combined nucleotide + protein + GFF invocation was not used because the Bakta GFF3 file did not pass AMRFinderPlus's GFF validation.
-
-## Results
-
-### Read trimming
-
-| Trimmomatic outcome | Read pairs / reads | Percentage |
-|---|---:|---:|
-| Input read pairs | 466,709 | 100% |
-| Both reads surviving | 380,895 pairs | 81.61% |
-| Forward only surviving | 67,270 reads | 14.41% |
-| Reverse only surviving | 4,935 reads | 1.06% |
-| Dropped | 13,609 pairs | 2.92% |
-
-The percentages are the values reported by Trimmomatic. Paired and unpaired outputs were retained for downstream processing.
+Trimming parameters: `LEADING:3 TRAILING:3 SLIDINGWINDOW:4:20 MINLEN:50` with Phred+33 encoding.
 
 ### Assembly statistics
 
-QUAST's main statistics are based on contigs **at least 500 bp** unless specified otherwise.
+QUAST's principal assembly statistics use contigs of at least 500 bp.
 
 | Metric | Result |
 |---|---:|
-| Total assembled length, all contigs | 4,770,137 bp |
-| Total length used for QUAST main statistics (≥500 bp) | 4,752,950 bp |
-| Number of contigs, all sizes | 120 |
-| Number of contigs ≥500 bp | 55 |
+| Assembly length (≥500 bp) | 4,752,950 bp |
+| Contigs (all sizes) | 120 |
+| Contigs (≥500 bp) | 55 |
 | Largest contig | 592,072 bp |
 | N50 | 246,667 bp |
 | N90 | 56,405 bp |
@@ -75,22 +57,20 @@ QUAST's main statistics are based on contigs **at least 500 bp** unless specifie
 | GC content | 50.61% |
 | Ns per 100 kbp | 0.00 |
 
-The distinction between all contigs and the ≥500 bp QUAST subset is important; the total length and contig count therefore differ depending on the reported threshold.
-
 ### BUSCO completeness
 
-| BUSCO category | Result |
+| Category | Result |
 |---|---:|
-| Complete (C) | 99.6% |
-| Complete single-copy (S) | 99.4% |
-| Complete duplicated (D) | 0.2% |
-| Fragmented (F) | 0.2% |
-| Missing (M) | 0.2% |
-| BUSCO groups assessed | 542 |
+| Complete BUSCOs | 99.6% |
+| Complete, single-copy | 99.4% |
+| Complete, duplicated | 0.2% |
+| Fragmented | 0.2% |
+| Missing | 0.2% |
+| BUSCO groups | 542 |
 
-BUSCO indicates high recovery of conserved Enterobacterales genes. It does not independently prove base-level assembly accuracy or absence of contamination.
+Lineage: **Enterobacterales odb12**.
 
-### Bakta annotation
+### Genome annotation
 
 | Feature | Count |
 |---|---:|
@@ -103,94 +83,86 @@ BUSCO indicates high recovery of conserved Enterobacterales genes. It does not i
 | CRISPR arrays | 2 |
 | Hypothetical proteins | 245 |
 | sORFs | 23 |
-| Pseudogenes | 0 |
 | Coding density | 88.8% |
 
-A hypothetical protein is a predicted protein whose function was not confidently assigned by the annotation process; it should not be interpreted as necessarily non-functional.
+### AMRFinderPlus protein screening
 
-### AMRFinderPlus findings
+The protein-only search reported nine matches across three result classes.
 
-The protein-only search reported **9 matches**:
-
-| Category in AMRFinderPlus output | Number |
+| AMRFinderPlus class | Matches |
 |---|---:|
 | AMR | 3 |
-| STRESS | 2 |
-| VIRULENCE | 4 |
+| Stress-associated | 2 |
+| Virulence-associated | 4 |
+| **Total** | **9** |
 
-Notable AMR-classified matches:
+Selected AMR-classified matches:
 
-| Gene | AMRFinderPlus annotation | Reference coverage | Identity |
+| Gene | Annotation | Reference coverage | Identity |
 |---|---|---:|---:|
-| `blaEC` | BlaEC-family class C beta-lactamase | 100.00% | 98.42% |
-| `acrF` | RND multidrug efflux transporter permease subunit | 100.00% | 99.52% |
+| `blaEC` | Class C beta-lactamase family | 100.00% | 98.42% |
+| `acrF` | RND multidrug efflux transporter | 100.00% | 99.52% |
 | `mdtM` | MFS multidrug efflux transporter | 100.00% | 97.80% |
 
-The other reported matches include the stress-associated `emrE` and `ariR`, and virulence-associated `sslE`, `fdeC`, `lpfA-O113`, and `espX1`.
+The nucleotide-only search produced no reportable rows. Protein-only and nucleotide-only results are retained as separate outputs. AMRFinderPlus matches are sequence-based annotations; phenotypic antimicrobial susceptibility is determined by laboratory testing.
 
-The separate nucleotide-only AMRFinderPlus output contained only its header (no reportable hits). The protein-only result is the source of the nine reported matches above. These are database-based sequence detections, not phenotypic antimicrobial susceptibility results. In particular, the presence of an efflux-associated gene or beta-lactamase-family match does not by itself predict the isolate's complete antibiotic susceptibility profile. Phenotypic antimicrobial susceptibility testing is required for confirmation.
+## Evidence and reports
+
+A curated evidence page links the main outputs and summarizes QC, trimming, assembly, BUSCO, annotation, and AMRFinderPlus results.
+
+- **[Evidence summary and results](docs/evidence-summary.md)**
+- [QUAST report (PDF)](ecoli-wgs-project/quast/report.pdf)
+- [QUAST report (TSV)](ecoli-wgs-project/quast/report.tsv)
+- [QUAST report (TXT)](ecoli-wgs-project/quast/report.txt)
+- [Bakta annotation summary](ecoli-wgs-project/bakta/annotation/DRR031244.txt)
+- [Bakta feature table](ecoli-wgs-project/bakta/annotation/DRR031244.tsv)
+- [Bakta GFF3](ecoli-wgs-project/bakta/annotation/DRR031244.gff3)
+- [Predicted protein sequences](ecoli-wgs-project/bakta/annotation/DRR031244.faa)
+- [Bakta genome overview](ecoli-wgs-project/bakta/annotation/DRR031244.png)
+- [AMRFinderPlus protein results](ecoli-wgs-project/amr/amrfinder_protein.tsv)
+- [AMRFinderPlus nucleotide results](ecoli-wgs-project/amr/amrfinder_results.tsv)
+- [Final assembled contigs](ecoli-wgs-project/results/contigs.fasta)
+- [ENA source metadata and file checksums](ecoli-wgs-project/metadata/ena_filereport.tsv)
+
+## Reproducibility and validation
+
+- [Workflow methods and parameters](docs/workflow-methods.md)
+- [Automated result validator](scripts/validate_results.py)
+
+Run the validator from the repository root:
+
+```bash
+python scripts/validate_results.py
+```
+
+A GitHub Actions workflow runs the same checks on pushes to `main` and on pull requests.
+
+Raw FASTQ files and large reference databases are not committed. The source ENA accession and file metadata are provided so the dataset can be retrieved and verified.
 
 ## Repository structure
 
 ```text
 .
-├── README.md
+├── .github/workflows/
+│   └── validate-results.yml
+├── docs/
+│   ├── evidence-summary.md
+│   ├── workflow-methods.md
+│   └── figures/
+│       ├── results-dashboard.svg
+│       └── workflow.svg
+├── scripts/
+│   └── validate_results.py
 └── ecoli-wgs-project/
     ├── amr/
-    │   ├── amrfinder_protein.tsv
-    │   └── amrfinder_results.tsv
-    ├── bakta/
-    │   └── annotation/
-    │       ├── DRR031244.faa
-    │       ├── DRR031244.gff3
-    │       ├── DRR031244.hypotheticals.faa
-    │       ├── DRR031244.hypotheticals.tsv
-    │       ├── DRR031244.png
-    │       ├── DRR031244.tsv
-    │       └── DRR031244.txt
+    ├── bakta/annotation/
     ├── metadata/
-    │   └── ena_filereport.tsv
     ├── quast/
-    │   ├── report.pdf
-    │   ├── report.tsv
-    │   └── report.txt
     └── results/
-        └── contigs.fasta
 ```
 
-## Key output files
+## Software
 
-- `results/contigs.fasta` — final assembled contigs used as the main assembly output.
-- `bakta/annotation/DRR031244.tsv` — tabular Bakta feature annotations.
-- `bakta/annotation/DRR031244.gff3` — genome feature coordinates and annotations.
-- `bakta/annotation/DRR031244.faa` — predicted protein sequences.
-- `bakta/annotation/DRR031244.txt` — Bakta run summary.
-- `amr/amrfinder_protein.tsv` — AMRFinderPlus protein-search results.
-- `amr/amrfinder_results.tsv` — nucleotide-only AMRFinderPlus results.
-- `quast/report.pdf`, `report.tsv`, `report.txt` — assembly evaluation reports.
+FastQC · Trimmomatic · SPAdes · QUAST · BUSCO · Bakta · AMRFinderPlus
 
-## Reproducing the analysis
-
-See [`docs/workflow-methods.md`](docs/workflow-methods.md) for the retained command lines, parameters, tool/database versions, and an explicit record of steps whose exact commands were not preserved. The documentation does not invent missing SPAdes, BUSCO, or FastQC command options.
-
-The raw FASTQ files and large reference databases are intentionally excluded from Git. Retrieve the paired-end data using the ENA accession **DRR031244**, then install the tools and database versions listed above. The ENA file report with download paths, checksums, and file sizes is retained in `ecoli-wgs-project/metadata/ena_filereport.tsv`.
-
-The workflow used standard command-line bioinformatics tools. Exact commands and parameters should be retained alongside any future rerun so that tool versions, database releases, and input files can be traced.
-
-## Limitations
-
-- No reference-guided assembly or reference-based misassembly comparison was performed.
-- BUSCO completeness measures conserved gene recovery; it is not a direct measure of nucleotide accuracy.
-- AMRFinderPlus detections are computational sequence matches and must not be presented as confirmed resistance phenotypes.
-- No phenotypic antimicrobial susceptibility test is included.
-- Annotation quality and functional assignments depend on the versions and contents of the reference databases.
-- A research sequencing dataset should not be assumed to represent a clinical isolate or a specific disease outcome without supporting metadata and validation.
-
-## Acknowledgements and tools
-
-FastQC · Trimmomatic · SPAdes · QUAST · BUSCO · Bakta · AMRFinderPlus · European Nucleotide Archive (ENA)
-
----
-
-**Project type:** Bacterial WGS / NGS bioinformatics  
-**Dataset:** ENA DRR031244
+**Dataset:** ENA DRR031244 · **Organism:** *Escherichia coli*
