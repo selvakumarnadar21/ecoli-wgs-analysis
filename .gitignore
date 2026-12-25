@@ -1,0 +1,37 @@
+# Sequencing data
+ecoli-wgs-project/data/
+ecoli-wgs-project/trimmed/
+
+# Large databases
+ecoli-wgs-project/bakta/db/
+busco_downloads/
+
+# Large intermediate outputs
+ecoli-wgs-project/assembly/spades_output/
+ecoli-wgs-project/busco/
+ecoli-wgs-project/qc/
+ecoli-wgs-project/quast/
+ecoli-wgs-project/logs/
+
+# Keep compact QUAST reports
+!ecoli-wgs-project/quast/
+ecoli-wgs-project/quast/*
+!ecoli-wgs-project/quast/report.tsv
+!ecoli-wgs-project/quast/report.txt
+!ecoli-wgs-project/quast/report.pdf
+
+# Temporary files
+busco_*.log
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Exclude redundant Bakta outputs
+ecoli-wgs-project/bakta/annotation/*.embl
+ecoli-wgs-project/bakta/annotation/*.gbff
+ecoli-wgs-project/bakta/annotation/*.json
+ecoli-wgs-project/bakta/annotation/*.svg
+ecoli-wgs-project/bakta/annotation/*.log
+ecoli-wgs-project/bakta/annotation/*.ffn
+ecoli-wgs-project/bakta/annotation/*.fna
+ecoli-wgs-project/bakta/annotation/*.inference.tsv

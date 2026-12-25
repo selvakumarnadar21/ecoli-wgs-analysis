@@ -1,0 +1,2 @@
+run_accession	fastq_ftp	fastq_md5	fastq_bytes
+DRR031244	ftp.sra.ebi.ac.uk/vol1/fastq/DRR031/DRR031244/DRR031244_1.fastq.gz;ftp.sra.ebi.ac.uk/vol1/fastq/DRR031/DRR031244/DRR031244_2.fastq.gz	6cedf95ae1af2766f672d9988d0e95ed;d420d3a233444cbe30c4944dfd6ce0c9	73004629;86186322
