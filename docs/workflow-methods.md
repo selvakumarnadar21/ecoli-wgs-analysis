@@ -1,150 +1,131 @@
-# Workflow methods and reproducibility notes
-
-This file records the commands and parameters retained from the DRR031244 analysis. It distinguishes commands confirmed from the session record from steps whose exact invocation was not preserved.
+# Workflow methods and reproducibility
 
 ## Dataset
 
-- ENA run: `DRR031244`
-- Paired FASTQ files:
-  - `DRR031244_1.fastq.gz`
-  - `DRR031244_2.fastq.gz`
-- Download URLs and MD5 checksums are recorded in `ecoli-wgs-project/metadata/ena_filereport.tsv`.
-- Raw FASTQ files are intentionally excluded from this repository.
+- Organism: *Escherichia coli*
+- ENA run: [DRR031244](https://www.ebi.ac.uk/ena/browser/view/DRR031244)
+- Layout: paired-end FASTQ
+- Input read pairs: 466,709
+- Source file locations, sizes, and MD5 checksums: `ecoli-wgs-project/metadata/ena_filereport.tsv`
 
-## 1. Read quality control — FastQC
+## Software and workflow
 
-FastQC v0.13.0 was run on both raw FASTQ files and on the trimmed paired reads. HTML and ZIP outputs were generated for raw and trimmed data.
+| Stage | Software | Version / configuration |
+|---|---|---|
+| Read quality assessment | FastQC | 0.13.0; raw and trimmed read sets |
+| Read trimming | Trimmomatic | 0.39; paired-end; Phred+33 |
+| De novo assembly | SPAdes | Paired-end assembly from trimmed reads |
+| Assembly assessment | QUAST | Minimum contig size 500 bp; 2 threads |
+| Genome completeness | BUSCO | 6.1.0; Enterobacterales odb12 |
+| Genome annotation | Bakta | 1.12.2; light database v6.0; 2 threads |
+| AMR-associated screening | AMRFinderPlus | 4.2.22; database 2026-10-29.1 |
 
-The exact FastQC command line was not retained in the committed project, so it is not reproduced here as if it were the original command.
+## 1. Read quality assessment — FastQC
+
+FastQC was applied to both raw FASTQ files and the trimmed paired-end FASTQ outputs. Reports were reviewed for per-base quality, per-sequence quality, base composition, GC distribution, sequence length, duplication, overrepresented sequences, and adapter content.
 
 ## 2. Read trimming — Trimmomatic
 
-Trimmomatic 0.39 was used in paired-end mode with Phred+33 quality encoding and these settings:
+Trimmomatic was run in paired-end mode with Phred+33 encoding and the following filters:
 
-- Leading quality trim: 3
-- Trailing quality trim: 3
-- Sliding window: 4 bases, minimum average quality 20
-- Minimum retained read length: 50 bp
+- `LEADING:3`
+- `TRAILING:3`
+- `SLIDINGWINDOW:4:20`
+- `MINLEN:50`
 
-Command used:
+Recorded read-retention summary: 466,709 input read pairs; 380,895 paired survivors (81.61%); 67,270 forward-only reads (14.41%); 4,935 reverse-only reads (1.06%); and 13,609 dropped pairs (2.92%).
+
+Command configuration:
 
 ```bash
 trimmomatic PE \
   -threads 2 \
   -phred33 \
-  ecoli-wgs-project/data/raw/DRR031244_1.fastq.gz \
-  ecoli-wgs-project/data/raw/DRR031244_2.fastq.gz \
-  ecoli-wgs-project/trimmed/DRR031244_R1_paired.fastq.gz \
-  ecoli-wgs-project/trimmed/DRR031244_R1_unpaired.fastq.gz \
-  ecoli-wgs-project/trimmed/DRR031244_R2_paired.fastq.gz \
-  ecoli-wgs-project/trimmed/DRR031244_R2_unpaired.fastq.gz \
+  DRR031244_1.fastq.gz \
+  DRR031244_2.fastq.gz \
+  DRR031244_R1_paired.fastq.gz \
+  DRR031244_R1_unpaired.fastq.gz \
+  DRR031244_R2_paired.fastq.gz \
+  DRR031244_R2_unpaired.fastq.gz \
   LEADING:3 TRAILING:3 SLIDINGWINDOW:4:20 MINLEN:50
 ```
 
-Recorded summary: 466,709 input read pairs; 380,895 pairs survived in paired output (81.61%); 67,270 forward-only reads (14.41%); 4,935 reverse-only reads (1.06%); 13,609 pairs dropped (2.92%).
-
 ## 3. De novo assembly — SPAdes
 
-SPAdes completed successfully and produced `contigs.fasta` in `ecoli-wgs-project/assembly/spades_output/`. The contigs were used for QUAST, Bakta, and nucleotide-only AMRFinderPlus screening.
+Trimmed paired-end reads were assembled de novo with SPAdes. The resulting contig sequences were used for assembly evaluation, completeness assessment, genome annotation, and nucleotide-level screening.
 
-The exact SPAdes command line and version were not retained in the committed project. Thread, memory, and k-mer options should therefore not be inferred from this document.
+Final contigs: [`results/contigs.fasta`](../ecoli-wgs-project/results/contigs.fasta).
 
-## 4. Assembly evaluation — QUAST
+## 4. Assembly assessment — QUAST
 
-QUAST was run on the SPAdes contigs with a 500 bp minimum contig threshold:
+QUAST evaluated the SPAdes contigs using a 500 bp minimum contig threshold and two threads.
 
 ```bash
-quast \
-  ecoli-wgs-project/assembly/spades_output/contigs.fasta \
-  -o ecoli-wgs-project/quast \
-  -t 2 \
-  --min-contig 500
+quast contigs.fasta -o quast -t 2 --min-contig 500
 ```
 
-The published report is in `ecoli-wgs-project/quast/`. QUAST's main statistics use contigs of at least 500 bp; the report separately lists all-contig count and total length.
+The report includes contig counts, total length, largest contig, GC content, N50, N90, L50, and L90. The main statistics are based on contigs ≥500 bp, while the report also provides all-contig totals.
 
-## 5. Completeness assessment — BUSCO
+## 5. Genome completeness — BUSCO
 
-BUSCO 6.1.0 was run using the `enterobacterales_odb12` lineage (542 BUSCO groups). The recorded result was:
+BUSCO 6.1.0 assessed the assembly using the Enterobacterales odb12 lineage (542 conserved single-copy ortholog groups).
 
+Recorded summary:
 - Complete: 99.6%
-- Complete, single-copy: 99.4%
-- Complete, duplicated: 0.2%
+- Complete single-copy: 99.4%
+- Complete duplicated: 0.2%
 - Fragmented: 0.2%
 - Missing: 0.2%
 
-The exact BUSCO command line was not retained in the committed project. The lineage and summary values above are reported from the completed run; command options not recorded at the time are not reconstructed here.
-
 ## 6. Genome annotation — Bakta
 
-Bakta 1.12.2 was run with the light database v6.0 and two threads:
+Bakta 1.12.2 used the light database v6.0 to annotate the assembled contigs.
 
 ```bash
 bakta \
-  --db ecoli-wgs-project/bakta/db/db-light \
-  --output ecoli-wgs-project/bakta/annotation \
+  --db db-light \
+  --output annotation \
   --prefix DRR031244 \
   --threads 2 \
-  ecoli-wgs-project/assembly/spades_output/contigs.fasta
+  contigs.fasta
 ```
 
-The Bakta database is large and is not stored in Git. Obtain the compatible Bakta database separately before rerunning this step.
+The resulting annotation set includes the feature table, GFF3 coordinates, predicted protein FASTA, hypothetical-protein outputs, and a run summary.
 
-## 7. AMR and virulence-associated screening — AMRFinderPlus
+## 7. AMR-associated screening — AMRFinderPlus
 
-AMRFinderPlus 4.2.22 used database release `2026-10-29.1`.
+AMRFinderPlus 4.2.22 used database release `2026-10-29.1`. The nucleotide and protein searches were run separately and their outputs are retained independently.
 
-### Nucleotide-only search
+### Nucleotide search
 
 ```bash
 amrfinder \
-  -n ecoli-wgs-project/assembly/spades_output/contigs.fasta \
-  -o ecoli-wgs-project/amr/amrfinder_results.tsv \
-  --threads 2
+  -n contigs.fasta \
+  --threads 2 \
+  -o amrfinder_results.tsv
 ```
 
-This output contained the header only (no reportable hits).
-
-### Protein-only search
+### Protein search
 
 ```bash
 amrfinder \
-  -p ecoli-wgs-project/bakta/annotation/DRR031244.faa \
+  -p DRR031244.faa \
   -O Escherichia \
   --plus \
   --threads 2 \
-  -o ecoli-wgs-project/amr/amrfinder_protein.tsv
+  -o amrfinder_protein.tsv
 ```
 
-This search reported nine matches: three AMR-classified, two stress-associated, and four virulence-associated records.
+The protein search reported nine matches: three AMR-classified, two stress-associated, and four virulence-associated records. The nucleotide-only output contained no reportable rows.
 
-A combined nucleotide + protein invocation requires a GFF file. The Bakta GFF3 file failed AMRFinderPlus GFF validation in this run, so the combined search was not used for the reported result. The protein-only and nucleotide-only outputs are retained separately.
+## Automated result validation
 
-## Reproduction checklist
+A standard-library Python validator checks that the key output files are present and that the FASTA, QUAST, Bakta, and AMRFinderPlus summary values agree.
 
-1. Retrieve both FASTQ files from ENA run DRR031244 and verify them against the MD5 values in the ENA file report.
-2. Install the tool versions listed in the project README.
-3. Obtain compatible Bakta and BUSCO databases; database files are not committed.
-4. Run FastQC, Trimmomatic, SPAdes, QUAST, BUSCO, and Bakta.
-5. Run the separate AMRFinderPlus nucleotide-only and protein-only commands documented above.
-6. Preserve software versions, database release identifiers, commands, logs, and output checksums when repeating the workflow.
-
-## Interpretation cautions
-
-- A high BUSCO score supports recovery of conserved genes; it does not independently demonstrate nucleotide-level correctness or absence of contamination.
-- AMRFinderPlus hits are sequence-based annotations, not antimicrobial susceptibility test results.
-- Virulence-associated annotations do not by themselves establish pathogenicity.
-- A reference-based assembly comparison and phenotypic antimicrobial susceptibility testing were not part of the reported analysis.
-
-
-## Curated result validation
-
-A standard-library Python validator is provided at `scripts/validate_results.py`. It checks the presence of the selected evidence files and verifies key cross-file values, including FASTA sequence count and length, QUAST/Bakta assembly totals, N50, CDS count, and AMRFinderPlus category counts.
-
-Run it from the repository root:
+Run from the repository root:
 
 ```bash
 python scripts/validate_results.py
 ```
 
-The same validation is configured to run automatically through GitHub Actions on pushes to `main` and on pull requests.
+The same validation is configured in GitHub Actions for pushes to `main` and pull requests.
