@@ -19,7 +19,7 @@ FastQC was run on the raw read files and again on the trimmed paired reads.
 - Raw R1: per-base sequence quality and per-sequence quality score modules passed.
 - Raw R2: per-sequence quality score passed; per-base sequence quality was flagged for review.
 - Both raw files passed the adapter-content and overrepresented-sequence modules.
-- Trimmed paired-read reports showed improved/acceptable quality profiles across most modules.
+- Both trimmed paired-read reports passed most FastQC modules.
 - Per-base sequence-composition and GC-distribution flags were retained for interpretation after trimming.
 
 The QC findings were reviewed alongside the Trimmomatic output and the subsequent assembly results.
