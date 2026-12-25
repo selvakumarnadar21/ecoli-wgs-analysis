@@ -171,6 +171,8 @@ The separate nucleotide-only AMRFinderPlus output contained only its header (no 
 
 ## Reproducing the analysis
 
+See [`docs/workflow-methods.md`](docs/workflow-methods.md) for the retained command lines, parameters, tool/database versions, and an explicit record of steps whose exact commands were not preserved. The documentation does not invent missing SPAdes, BUSCO, or FastQC command options.
+
 The raw FASTQ files and large reference databases are intentionally excluded from Git. Retrieve the paired-end data using the ENA accession **DRR031244**, then install the tools and database versions listed above. The ENA file report with download paths, checksums, and file sizes is retained in `ecoli-wgs-project/metadata/ena_filereport.tsv`.
 
 The workflow used standard command-line bioinformatics tools. Exact commands and parameters should be retained alongside any future rerun so that tool versions, database releases, and input files can be traced.
