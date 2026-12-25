@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1450" viewBox="0 0 1200 1450" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1510" viewBox="0 0 1200 1510" role="img" aria-labelledby="title desc">
 <title id="title">E. coli whole-genome sequencing workflow</title>
-<desc id="desc">Workflow from ENA paired-end reads through FastQC, Trimmomatic, SPAdes, QUAST, BUSCO, Bakta, and AMRFinderPlus.</desc>
+<desc id="desc">Paired-end ENA reads are assessed with FastQC, trimmed with Trimmomatic, rechecked, and assembled with SPAdes. Assembly outputs are assessed with QUAST and BUSCO, annotated with Bakta, and screened with AMRFinderPlus using separate nucleotide and protein searches.</desc>
 <defs>
   <style>
     .title{font:700 34px Arial,sans-serif;fill:#142b3b}
@@ -8,17 +8,15 @@
     .step{font:700 19px Arial,sans-serif;fill:#173447}
     .body{font:15px Arial,sans-serif;fill:#435967}
     .small{font:13px Arial,sans-serif;fill:#526777}
-    .pill{font:700 13px Arial,sans-serif;fill:#176b63}
     .box{fill:#fff;stroke:#cbd9df;stroke-width:2}
     .green{fill:#eaf6f2;stroke:#78b8a5;stroke-width:2}
     .blue{fill:#edf4fa;stroke:#8aafca;stroke-width:2}
     .gold{fill:#fbf5e8;stroke:#d9bd78;stroke-width:2}
     .line{fill:none;stroke:#688491;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-    .arrow{fill:#688491}
   </style>
   <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#688491"/></marker>
 </defs>
-<rect width="1200" height="1450" fill="#f7fafb"/>
+<rect width="1200" height="1510" fill="#f7fafb"/>
 <text x="600" y="62" text-anchor="middle" class="title">E. coli whole-genome sequencing workflow</text>
 <text x="600" y="94" text-anchor="middle" class="subtitle">Paired-end public dataset · ENA accession DRR031244</text>
 
@@ -45,11 +43,13 @@
 <rect x="180" y="738" width="840" height="105" rx="18" class="green"/>
 <text x="600" y="777" text-anchor="middle" class="step">5 · De novo genome assembly</text>
 <text x="600" y="807" text-anchor="middle" class="body">SPAdes · trimmed paired-end reads → contigs FASTA</text>
-<path d="M600 843 V879" class="line"/>
-<path d="M205 879 H995" class="line"/>
-<path d="M205 879 V919" class="line" marker-end="url(#arrow)"/>
-<path d="M600 879 V919" class="line" marker-end="url(#arrow)"/>
-<path d="M995 879 V919" class="line" marker-end="url(#arrow)"/>
+
+<path d="M1020 790 H1165 V1200 H1020" class="line" marker-end="url(#arrow)"/>
+<text x="1145" y="1090" text-anchor="end" class="small">Contigs FASTA</text>
+
+<path d="M600 843 V885 H205 V919" class="line" marker-end="url(#arrow)"/>
+<path d="M600 885 V919" class="line" marker-end="url(#arrow)"/>
+<path d="M600 885 H995 V919" class="line" marker-end="url(#arrow)"/>
 
 <rect x="55" y="926" width="300" height="150" rx="18" class="blue"/>
 <text x="205" y="966" text-anchor="middle" class="step">6A · QUAST</text>
@@ -66,17 +66,17 @@
 <text x="995" y="997" text-anchor="middle" class="body">Genome annotation</text>
 <text x="995" y="1024" text-anchor="middle" class="small">CDS · RNA · CRISPR · proteins</text>
 
-<path d="M995 1076 V1110 H600 V1140" class="line" marker-end="url(#arrow)"/>
-<path d="M205 1076 V1100 H600" class="line"/>
-<path d="M600 1076 V1100" class="line"/>
+<path d="M995 1076 V1140" class="line" marker-end="url(#arrow)"/>
+<rect x="180" y="1147" width="840" height="145" rx="18" class="gold"/>
+<text x="600" y="1183" text-anchor="middle" class="step">7 · AMRFinderPlus screening</text>
+<text x="600" y="1214" text-anchor="middle" class="body">Two independent searches using the same assembly annotation set</text>
+<rect x="245" y="1233" width="340" height="42" rx="10" fill="#fff" stroke="#d9bd78"/>
+<text x="415" y="1260" text-anchor="middle" class="small">Nucleotide search · contigs FASTA</text>
+<rect x="615" y="1233" width="340" height="42" rx="10" fill="#fff" stroke="#d9bd78"/>
+<text x="785" y="1260" text-anchor="middle" class="small">Protein search · Bakta FAA · --plus</text>
 
-<rect x="180" y="1147" width="840" height="112" rx="18" class="gold"/>
-<text x="600" y="1187" text-anchor="middle" class="step">7 · AMRFinderPlus screening</text>
-<text x="600" y="1217" text-anchor="middle" class="body">Separate nucleotide-only contig search and protein-only Bakta FAA search</text>
-<text x="600" y="1240" text-anchor="middle" class="small">--plus · Escherichia</text>
-<path d="M600 1259 V1292" class="line" marker-end="url(#arrow)"/>
-
-<rect x="180" y="1299" width="840" height="105" rx="18" class="green"/>
-<text x="600" y="1338" text-anchor="middle" class="step">Integrated result set</text>
-<text x="600" y="1368" text-anchor="middle" class="body">Assembly metrics · BUSCO completeness · Bakta annotations · AMR/stress/virulence matches</text>
+<path d="M600 1292 V1330" class="line" marker-end="url(#arrow)"/>
+<rect x="180" y="1337" width="840" height="112" rx="18" class="green"/>
+<text x="600" y="1378" text-anchor="middle" class="step">Curated results and evidence</text>
+<text x="600" y="1408" text-anchor="middle" class="body">QUAST metrics · BUSCO completeness · Bakta features · AMRFinderPlus matches</text>
 </svg>
