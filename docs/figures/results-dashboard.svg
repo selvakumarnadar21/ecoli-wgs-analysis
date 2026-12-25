@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+<title id="title">E. coli WGS results at a glance</title>
+<desc id="desc">Summary of assembly, completeness, annotation, and AMRFinderPlus results for ENA run DRR031244.</desc>
+<defs>
+<style>
+.title{font:700 32px Arial,sans-serif;fill:#142b3b}
+.sub{font:15px Arial,sans-serif;fill:#586d79}
+.value{font:700 36px Arial,sans-serif;fill:#163f52}
+.label{font:700 15px Arial,sans-serif;fill:#294b5b}
+.detail{font:13px Arial,sans-serif;fill:#5b707b}
+.card{fill:#fff;stroke:#d1dde2;stroke-width:2}
+.accent{fill:#eaf6f2;stroke:#8abdab;stroke-width:2}
+.amr{fill:#fbf5e8;stroke:#d9bd78;stroke-width:2}
+</style>
+</defs>
+<rect width="1200" height="650" fill="#f7fafb"/>
+<text x="600" y="60" text-anchor="middle" class="title">DRR031244 · Analysis snapshot</text>
+<text x="600" y="91" text-anchor="middle" class="sub">Measured values from QUAST, BUSCO, Bakta and AMRFinderPlus output files</text>
+
+<rect x="55" y="130" width="340" height="190" rx="18" class="card"/>
+<text x="225" y="183" text-anchor="middle" class="value">4.75 Mb</text>
+<text x="225" y="220" text-anchor="middle" class="label">Assembly length</text>
+<text x="225" y="251" text-anchor="middle" class="detail">QUAST main statistics · contigs ≥500 bp</text>
+<text x="225" y="277" text-anchor="middle" class="detail">4,752,950 bp</text>
+
+<rect x="430" y="130" width="340" height="190" rx="18" class="accent"/>
+<text x="600" y="183" text-anchor="middle" class="value">246.7 kb</text>
+<text x="600" y="220" text-anchor="middle" class="label">N50</text>
+<text x="600" y="251" text-anchor="middle" class="detail">Largest contig · 592,072 bp</text>
+<text x="600" y="277" text-anchor="middle" class="detail">GC content · 50.61%</text>
+
+<rect x="805" y="130" width="340" height="190" rx="18" class="card"/>
+<text x="975" y="183" text-anchor="middle" class="value">99.6%</text>
+<text x="975" y="220" text-anchor="middle" class="label">BUSCO complete</text>
+<text x="975" y="251" text-anchor="middle" class="detail">Enterobacterales odb12</text>
+<text x="975" y="277" text-anchor="middle" class="detail">542 conserved gene groups</text>
+
+<rect x="55" y="360" width="340" height="190" rx="18" class="card"/>
+<text x="225" y="413" text-anchor="middle" class="value">4,426</text>
+<text x="225" y="450" text-anchor="middle" class="label">Predicted CDS features</text>
+<text x="225" y="481" text-anchor="middle" class="detail">Bakta genome annotation</text>
+<text x="225" y="507" text-anchor="middle" class="detail">88.8% coding density</text>
+
+<rect x="430" y="360" width="340" height="190" rx="18" class="accent"/>
+<text x="600" y="413" text-anchor="middle" class="value">120</text>
+<text x="600" y="450" text-anchor="middle" class="label">Assembly contigs</text>
+<text x="600" y="481" text-anchor="middle" class="detail">All contig sizes</text>
+<text x="600" y="507" text-anchor="middle" class="detail">55 contigs ≥500 bp</text>
+
+<rect x="805" y="360" width="340" height="190" rx="18" class="amr"/>
+<text x="975" y="413" text-anchor="middle" class="value">3</text>
+<text x="975" y="450" text-anchor="middle" class="label">AMR-classified protein matches</text>
+<text x="975" y="481" text-anchor="middle" class="detail">blaEC · acrF · mdtM</text>
+<text x="975" y="507" text-anchor="middle" class="detail">AMRFinderPlus protein-only search</text>
+
+<text x="600" y="608" text-anchor="middle" class="sub">ENA run DRR031244 · E. coli whole-genome sequencing analysis</text>
+</svg>
